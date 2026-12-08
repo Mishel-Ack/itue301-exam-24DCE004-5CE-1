@@ -50,8 +50,7 @@ export default function LoginPage() {
           name: form.name,
           email: form.email,
           password: form.password,
-          phone: form.phone,
-          role: 'admin'
+          phone: form.phone
         })
       });
       const body = await response.json();
