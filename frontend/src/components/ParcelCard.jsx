@@ -1,9 +1,9 @@
 const STATUS_COLOURS = {
-  booked: '#1d4ed8',
-  'in-transit': '#ea580c',
-  'out-for-delivery': '#7e22ce',
-  delivered: '#15803d',
-  cancelled: '#6b7280'
+  booked:              { cls: 'status-booked',           label: 'Booked' },
+  'in-transit':        { cls: 'status-in-transit',       label: 'In Transit' },
+  'out-for-delivery':  { cls: 'status-out-for-delivery', label: 'Out for Delivery' },
+  delivered:           { cls: 'status-delivered',        label: 'Delivered' },
+  cancelled:           { cls: 'status-cancelled',        label: 'Cancelled' },
 };
 
 export default function ParcelCard({
@@ -13,42 +13,61 @@ export default function ParcelCard({
   serviceType,
   status,
   charge,
-  onCancel
+  originHub,
+  onCancel,
 }) {
+  const statusInfo = STATUS_COLOURS[status] || { cls: 'status-cancelled', label: status };
+
   return (
     <article className="parcel-card">
+      {/* Top row: tracking ID + express tag */}
       <div className="parcel-top">
-        <p className="tracking">{trackingId}</p>
-        {serviceType === 'express' && <span className="express-tag">EXPRESS</span>}
-      </div>
-      <dl>
-        <div>
-          <dt>Destination</dt>
-          <dd>{destinationCity}</dd>
-        </div>
-        <div>
-          <dt>Weight</dt>
-          <dd>{weightKg} kg</dd>
-        </div>
-        <div>
-          <dt>Service</dt>
-          <dd>{serviceType}</dd>
-        </div>
-        <div>
-          <dt>Charge</dt>
-          <dd>₹{charge}</dd>
-        </div>
-      </dl>
-      <div className="parcel-actions">
-        <span className="status-pill" style={{ backgroundColor: STATUS_COLOURS[status] || '#6b7280' }}>
-          {status}
-        </span>
-        {status === 'booked' && (
-          <button type="button" onClick={() => onCancel(trackingId)}>
-            Cancel
-          </button>
+        <span className="tracking">{trackingId}</span>
+        {serviceType === 'express' && (
+          <span className="express-tag">⚡ EXPRESS</span>
         )}
       </div>
+
+      {/* Route */}
+      <div className="parcel-route">
+        <span className="city">{originHub || '—'}</span>
+        <span className="arrow">→</span>
+        <span className="city">{destinationCity}</span>
+      </div>
+
+      {/* Meta grid */}
+      <div className="parcel-meta">
+        <div className="meta-item">
+          <span className="meta-label">Weight</span>
+          <span className="meta-value">{weightKg} kg</span>
+        </div>
+        <div className="meta-item">
+          <span className="meta-label">Service</span>
+          <span className="meta-value">{serviceType}</span>
+        </div>
+        <div className="meta-item">
+          <span className="meta-label">Charge</span>
+          <span className="meta-value charge">₹{charge}</span>
+        </div>
+        <div className="meta-item">
+          <span className="meta-label">Status</span>
+          <span className={`status-pill ${statusInfo.cls}`}>{statusInfo.label}</span>
+        </div>
+      </div>
+
+      {/* Footer: status badge + cancel button */}
+      {status === 'booked' && (
+        <div className="parcel-footer">
+          <span className="text-muted" style={{ fontSize: '0.78rem' }}>Parcel not yet picked up</span>
+          <button
+            type="button"
+            className="btn-danger btn-sm"
+            onClick={() => onCancel(trackingId)}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
     </article>
   );
 }
